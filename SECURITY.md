@@ -41,6 +41,14 @@ to the service if a **designated evaluator** approves; otherwise the buyer is
 refunded. The evaluator is the single trusted party for that job and is named by
 the buyer at `openJob` time.
 
+## Independent verification
+
+`npm run mcp:audit` checks the controls above without any key: it talks to
+Tachi's read-only MCP server (`@tachibtc/tachi-mcp-server`, run locally over
+stdio) and confirms the policy values against raw contract storage, the guard's
+verdict on payments that break each rule, and that a call from an address the
+owner never authorized reverts. Nothing is signed or submitted.
+
 ## Trusted services and assumptions
 
 - **The Tachi signet RPC / node** is trusted for chain state, gas accounting,

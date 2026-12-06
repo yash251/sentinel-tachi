@@ -71,6 +71,9 @@ Bitcoin signet** (chain id `1413695561`), gas paid in sats from VTXOs:
 - `Escrow` — ERC-8183-style escrow with a designated evaluator.
 - `MockVault` — a notional vault whose rebalances are gated by an on-chain band + drift policy (guarded DeFi).
 
+The same state can be checked independently through the **Tachi MCP server** — see
+[Audit it without keys](#audit-it-without-keys-tachi-mcp).
+
 ## Deployed contracts (Tachi signet)
 
 See [`deployments.json`](deployments.json) · full tx list in [`TRANSACTIONS.md`](TRANSACTIONS.md). Explorer: https://signet.tachibtcscan.com
@@ -82,6 +85,52 @@ See [`deployments.json`](deployments.json) · full tx list in [`TRANSACTIONS.md`
 | PolicyGuard | `0x5a21c8047e2bf90f8d6eb144cff924eb5908a968` |
 | Escrow | `0xf5ad70798d49d13142e7d71dc9bc11261147e599` |
 | MockVault | `0xa4fa6b0aac6130ad35b2b903b6f0b935cb8f81e3` |
+
+## Audit it without keys (Tachi MCP)
+
+`npm run mcp:audit` starts Tachi's official MCP server
+(`@tachibtc/tachi-mcp-server`, local, read-only) and uses it the way any
+MCP-capable agent would, to check that the guardrails really hold on-chain. It
+reads no `.env` and holds no keys — only the addresses in `deployments.json` —
+so it runs straight after `npm install` (Node 22+).
+
+It reads the policy, spend and receipts, compares them with raw contract
+storage, asks the guard for a verdict on a payment that breaks each rule, and
+simulates a stranger trying to spend the owner's money:
+
+```text
+Owner's spending policy (PolicyGuard)
+  configured true, per-call cap 45, budget 50 per 24h
+  spent 40, remaining 10, receipts issued 3
+  PASS  receiptCount() matches raw storage slot 3
+
+Would the guard allow it? (PolicyGuard.check, free reads)
+  PASS  10 aUSD to allowlisted agent #1, inside cap and budget   -> allowed
+  PASS  60 aUSD to agent #1, above the per-call cap              -> rejected: over per-call cap
+  PASS  11 aUSD to agent #1, 1 over the remaining budget         -> rejected: over rolling budget
+  PASS  25 aUSD to agent #2, not on the allowlist                -> rejected: payee not allowlisted
+
+Can anyone else spend the owner's money? (simulated, never sent)
+  PASS  stranger calls authorizeAndPay for 1 aUSD                -> reverted: NotAuthorizedAgent
+
+Guarded vault (MockVault)
+  BTC allocation 35%, band 20%-80%, max drift per action 25%
+  PASS  policy getters match raw storage slot 0
+  PASS  rebalance to 30%, a small step inside the band           -> allowed
+  PASS  panic dump to 5% BTC                                     -> rejected: target outside allowed band
+  PASS  stranger calls rebalance                                 -> reverted: NotAgent
+
+10/10 checks passed: the policy on-chain is the policy enforced.
+```
+
+(Excerpt, condensed onto single lines; the numbers move as the agent spends and
+the 24h window rolls.) MCP tools used: `get_network_status`, `get_token_info`,
+`get_token_balance`, `simulate_execution`, `read_contract_state`,
+`list_token_transfers`.
+
+The hosted Tachi MCP adds write tools whose transactions the owner approves in
+the Taurus Vault extension. That path needs an operator-issued access token and
+is not part of this demo; here the agent signs with a local signet test key.
 
 ## What is mocked / off-chain
 
@@ -111,6 +160,7 @@ npm run seed        # register service agents + set the owner's policy on-chain
 npm run demo        # run the full agent flow (allowed + rejected), prints tx links
 npm run serve       # live dashboard at http://localhost:8787
 npm run snapshot    # optional: refresh public/data for the hosted static demo
+npm run mcp:audit   # optional: key-less audit of the guardrails via the Tachi MCP server
 ```
 
 ## Security note

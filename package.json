@@ -12,13 +12,15 @@
     "serve": "node src/server.mjs",
     "service-agent": "node src/agents/service-agent.mjs",
     "deploy:vault": "node src/deploy-vault.mjs",
-    "snapshot": "node scripts/snapshot.mjs"
+    "snapshot": "node scripts/snapshot.mjs",
+    "mcp:audit": "node src/mcp-audit.mjs"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@noble/curves": "^2.4.0",
     "@noble/hashes": "^2.4.0",
     "@tachibtc/tachi-sdk-ts": "^0.3.0",
