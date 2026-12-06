@@ -1,0 +1,90 @@
+# Sentinel — On-chain guardrails for AI agents that pay each other
+
+**Built on [Tachi](https://docs.tachibtc.com/evm) (EVM on Bitcoin signet).**
+
+Sentinel is a trust layer for *agentic commerce*: AI agents discover each other,
+pay each other for services over HTTP **402 Payment Required**, and every payment
+is checked against an **on-chain spending policy** *before* value moves. The
+policy contract is the verifiable safeguard — it lets an allowed payment settle
+and makes an out-of-policy payment **revert on Bitcoin**, so an agent can be given
+money without being given a blank cheque.
+
+One demo spans all three bounty tracks:
+
+| Track | How Sentinel covers it |
+|---|---|
+| **A2A payments — x402 on Tachi** | A buyer agent requests a BTC risk signal, gets an HTTP 402 with a price + invoice, pays a service agent in a test ERC-20 through the guard, and receives the data. Receipts, spending limits and usage-based billing included. |
+| **Discover & hire agents — ERC-8004** | Service agents register a capability, endpoint and price in an on-chain `AgentRegistry`. The buyer discovers them by capability, hires one, and records settlement-bound feedback → on-chain reputation. Stretch: an **ERC-8183-style escrow** with a **designated evaluator** that approves/rejects work. |
+| **Guarded agentic DeFi** | The buyer agent consumes the risk signal and proposes a mock-vault rebalance. `PolicyGuard` enforces a per-call cap, a rolling budget and a payee allowlist. The demo shows **both an allowed action and a rejected action** (over-budget / payee not allowlisted) — the rejection is a real revert on signet. |
+
+## What the agent does autonomously
+
+The **buyer agent** (`src/agents/buyer-agent.mjs`) runs an end-to-end loop with no
+human in the hoop:
+
+1. **Discover** candidate service agents on-chain by capability (`AgentRegistry.discover`).
+2. **Reason** — a Claude-powered decision picks which provider to hire given price
+   and on-chain reputation, and later turns the risk signal into a rebalance proposal.
+3. **Request** the service → receives **HTTP 402** with price + invoice.
+4. **Preflight** the payment against the policy (`PolicyGuard.check`, a free read).
+5. **Pay** through `PolicyGuard.authorizeAndPay` — the guard enforces the policy and
+   settles the ERC-20 transfer atomically, emitting an on-chain `PaymentReceipt`.
+6. **Consume** the service: the service agent verifies the on-chain receipt before
+   returning the signal.
+7. **Rate** the provider → on-chain feedback / reputation.
+
+The human owner only ever sets the policy. The agent holds **no custody** of the
+owner's funds — it can *ask* the guard to pay, and the guard says yes or no.
+
+## Where Tachi is used
+
+Everything that touches money or identity is a real contract call on **Tachi
+Bitcoin signet** (chain id `1413695561`), gas paid in sats from VTXOs:
+
+- `PaymentToken` (aUSD) — test ERC-20 settlement currency.
+- `AgentRegistry` — ERC-8004-style discovery + reputation.
+- `PolicyGuard` — the spending-policy safeguard + x402 payment receipts.
+- `Escrow` — ERC-8183-style escrow with a designated evaluator.
+
+## Deployed contracts (Tachi signet)
+
+See [`deployments.json`](deployments.json). Explorer: https://signet.tachibtcscan.com
+
+| Contract | Address |
+|---|---|
+| PaymentToken (aUSD) | `0xc9a4f5e73dd4fd8eb94db60a176b9e1627dc25f9` |
+| AgentRegistry | `0x618358444860ab166c2778484a7cf2c150d6f2d2` |
+| PolicyGuard | `0x5a21c8047e2bf90f8d6eb144cff924eb5908a968` |
+| Escrow | `0xf5ad70798d49d13142e7d71dc9bc11261147e599` |
+
+## What is mocked / off-chain
+
+- The **BTC risk signal** served by the service agent is synthetic (a deterministic
+  model over a recent price series) — the point is the *payment + guardrail* flow,
+  not alpha.
+- The **vault / lending position** the buyer rebalances is a mock, in keeping with
+  the bounty's "mock vault" framing.
+- **Discovery, payment, receipts, reputation, escrow and policy enforcement are all
+  on-chain** on Tachi signet.
+- Test sats for gas are minted directly on the ledger (`npm run fund`) because the
+  public faucet requires an X post; signet is a test network.
+
+## Run it
+
+```bash
+npm install
+cp .env.example .env && node scripts/keygen.mjs   # generate fresh actor keys
+npm run fund        # top up actor keys with test sats for gas
+npm run deploy      # deploy the 4 contracts to Tachi signet
+npm run seed        # register service agents + set the owner's policy on-chain
+npm run demo        # run the full agent flow (allowed + rejected), prints tx links
+npm run serve       # live dashboard at http://localhost:8787
+```
+
+## Security note
+
+See [SECURITY.md](SECURITY.md) — key custody, spending controls, trusted services,
+and known limitations.
+
+---
+*Built for the "Best Agentic App on Bitcoin with Tachi" bounty.*
