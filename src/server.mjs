@@ -52,6 +52,16 @@ app.get("/api/world", async (req, res) => {
     const spent = await guard.read("spentInWindow", [owner.address]);
     const receipts = await guard.read("receiptCount", []);
     const ownerBal = await token.read("balanceOf", [owner.address]);
+    let vault = null;
+    if (addr.MockVault) {
+      const v = contract("MockVault");
+      vault = {
+        btcPct: Number(await v.read("btcBps", [])) / 100,
+        minPct: Number(await v.read("minBps", [])) / 100,
+        maxPct: Number(await v.read("maxBps", [])) / 100,
+        maxDriftPct: Number(await v.read("maxDriftBps", [])) / 100,
+      };
+    }
     res.json({
       network: deployments.network, chainId: deployments.chainId, explorer: deployments.explorer,
       contracts: deployments.contracts,
@@ -60,6 +70,7 @@ app.get("/api/world", async (req, res) => {
       spentAUSD: Number(BigInt(spent) / ONE),
       receipts: Number(receipts),
       ownerBalanceAUSD: Number(BigInt(ownerBal) / ONE),
+      vault,
       providers,
     });
   } catch (e) {

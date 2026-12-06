@@ -99,6 +99,13 @@
         <div class="kv"><span>Payment receipts</span><span class="v" id="receipts">—</span></div>
         <div class="kv"><span>Owner aUSD</span><span class="v" id="ownerBal">—</span></div>
       </div>
+      <div class="panel" id="vaultPanel" style="margin-bottom:16px;display:none">
+        <h2>Mock vault (guarded DeFi)</h2>
+        <div class="kv" style="border:0"><span>BTC allocation</span><span class="v" id="vaultBtc">—</span></div>
+        <div class="meter"><div id="vaultBar" style="background:linear-gradient(90deg,var(--agent),var(--btc))"></div></div>
+        <div class="kv"><span>Permitted band</span><span class="v" id="vaultBand">—</span></div>
+        <div class="kv" style="border:0"><span>Max drift / action</span><span class="v" id="vaultDrift">—</span></div>
+      </div>
       <div class="panel">
         <h2>Service agents (ERC-8004 registry)</h2>
         <div id="providers"><div class="empty">loading…</div></div>
@@ -139,6 +146,13 @@ async function loadWorld(){
     setBudget(w.spentAUSD);
     $("#receipts").textContent = w.receipts;
     $("#ownerBal").textContent = w.ownerBalanceAUSD.toLocaleString()+" aUSD";
+    if(w.vault){
+      $("#vaultPanel").style.display="";
+      $("#vaultBtc").textContent = w.vault.btcPct+"% BTC / "+(100-w.vault.btcPct)+"% stable";
+      $("#vaultBar").style.width = w.vault.btcPct+"%";
+      $("#vaultBand").textContent = w.vault.minPct+"–"+w.vault.maxPct+"% BTC";
+      $("#vaultDrift").textContent = "±"+w.vault.maxDriftPct+"%";
+    }
     $("#providers").innerHTML = w.providers.map(p=>{
       const stars = p.jobs? "★".repeat(Math.round(p.ratingBps/2000))+"☆".repeat(5-Math.round(p.ratingBps/2000)) : "—";
       return `<div class="prov"><div class="top"><span class="name">${p.name}</span>
@@ -198,7 +212,7 @@ $("#run").onclick=()=>{
   const es=new EventSource("/api/stream");
   es.addEventListener("step",(e)=>{
     const step=JSON.parse(e.data); render(step);
-    if(step.title && step.title.includes("Payment settled")) loadWorld();
+    if(step.title && (step.title.includes("Payment settled")||step.title.includes("Vault rebalanced"))) loadWorld();
   });
   es.addEventListener("done",()=>{ es.close(); $("#run").disabled=false; $("#run").textContent="▶ Run again"; loadWorld(); });
   es.addEventListener("error",()=>{ es.close(); $("#run").disabled=false; $("#run").textContent="▶ Run the agent"; });

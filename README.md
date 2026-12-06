@@ -21,7 +21,7 @@ One demo spans all three bounty tracks:
 |---|---|
 | **A2A payments — x402 on Tachi** | A buyer agent requests a BTC risk signal, gets an HTTP 402 with a price + invoice, pays a service agent in a test ERC-20 through the guard, and receives the data. Receipts, spending limits and usage-based billing included. |
 | **Discover & hire agents — ERC-8004** | Service agents register a capability, endpoint and price in an on-chain `AgentRegistry`. The buyer discovers them by capability, hires one, and records settlement-bound feedback → on-chain reputation. Stretch: an **ERC-8183-style escrow** with a **designated evaluator** that approves/rejects work. |
-| **Guarded agentic DeFi** | The buyer agent consumes the risk signal and proposes a mock-vault rebalance. `PolicyGuard` enforces a per-call cap, a rolling budget and a payee allowlist. The demo shows **both an allowed action and a rejected action** (over-budget / payee not allowlisted) — the rejection is a real revert on signet. |
+| **Guarded agentic DeFi** | The buyer agent consumes the risk signal and rebalances a `MockVault`, but the vault enforces an on-chain **band** (20–80% BTC) and **max drift per action** (25%) — so even when the model proposes cutting to 25%, the vault only permits a policy-capped step, and a panic "dump to 5%" **reverts on-chain**. Separately, `PolicyGuard` enforces a per-call cap, rolling budget and payee allowlist on payments. The demo shows **allowed and rejected actions** for both, as real transactions on signet. |
 
 ## What the agent does autonomously
 
@@ -52,6 +52,7 @@ Bitcoin signet** (chain id `1413695561`), gas paid in sats from VTXOs:
 - `AgentRegistry` — ERC-8004-style discovery + reputation.
 - `PolicyGuard` — the spending-policy safeguard + x402 payment receipts.
 - `Escrow` — ERC-8183-style escrow with a designated evaluator.
+- `MockVault` — a notional vault whose rebalances are gated by an on-chain band + drift policy (guarded DeFi).
 
 ## Deployed contracts (Tachi signet)
 
@@ -63,6 +64,7 @@ See [`deployments.json`](deployments.json) · full tx list in [`TRANSACTIONS.md`
 | AgentRegistry | `0x618358444860ab166c2778484a7cf2c150d6f2d2` |
 | PolicyGuard | `0x5a21c8047e2bf90f8d6eb144cff924eb5908a968` |
 | Escrow | `0xf5ad70798d49d13142e7d71dc9bc11261147e599` |
+| MockVault | `0xa4fa6b0aac6130ad35b2b903b6f0b935cb8f81e3` |
 
 ## What is mocked / off-chain
 
@@ -82,7 +84,8 @@ See [`deployments.json`](deployments.json) · full tx list in [`TRANSACTIONS.md`
 npm install
 cp .env.example .env && node scripts/keygen.mjs   # generate fresh actor keys
 npm run fund        # top up actor keys with test sats for gas
-npm run deploy      # deploy the 4 contracts to Tachi signet
+npm run deploy      # deploy the core contracts to Tachi signet
+npm run deploy:vault # deploy the guarded-DeFi MockVault
 npm run seed        # register service agents + set the owner's policy on-chain
 npm run demo        # run the full agent flow (allowed + rejected), prints tx links
 npm run serve       # live dashboard at http://localhost:8787

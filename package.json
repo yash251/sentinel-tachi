@@ -10,7 +10,8 @@
     "seed": "node src/seed.mjs",
     "demo": "node src/demo.mjs",
     "serve": "node src/server.mjs",
-    "service-agent": "node src/agents/service-agent.mjs"
+    "service-agent": "node src/agents/service-agent.mjs",
+    "deploy:vault": "node src/deploy-vault.mjs"
   },
   "keywords": [],
   "author": "",

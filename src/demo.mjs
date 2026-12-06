@@ -66,6 +66,16 @@ export async function runDemo(emit, { baseUrl = BASE_URL } = {}) {
     `Per-call cap ${POLICY.perCallCapAUSD} aUSD · rolling budget ${POLICY.budgetCapAUSD} aUSD · allowlist enforced. The agent holds no custody — it can only ask the guard to pay.`,
     { kind: "onchain", link: policyTx.link, data: { perCallCapAUSD: POLICY.perCallCapAUSD.toString(), budgetCapAUSD: POLICY.budgetCapAUSD.toString() } });
 
+  // Reset the mock vault to 60% BTC so each run tells the same story.
+  if (addr.MockVault) {
+    const v0 = contract("MockVault");
+    if (Number(await v0.read("btcBps", [])) !== 6000) {
+      await v0.send(owner, "setPolicy", [0, 10000, 10000]);
+      await v0.send(owner, "rebalance", [6000, "init to 60% for demo"]);
+      await v0.send(owner, "setPolicy", [2000, 8000, 2500]);
+    }
+  }
+
   // ===================================================================
   // Scenario 1 — Discover, hire, pay (x402), consume, rate  [ALLOWED]
   // ===================================================================
@@ -121,6 +131,37 @@ export async function runDemo(emit, { baseUrl = BASE_URL } = {}) {
   // Rate the provider on-chain (reputation)
   const rate = await registry.send(agent, "recordFeedback", [BigInt(chosen.id), 5, invoiceId, "fast, accurate signal"]);
   push({ scenario: "Hire (allowed)", kind: "onchain", title: "Agent rated the provider on-chain", status: "ok", detail: `5/5 feedback recorded for ${chosen.name}, bound to invoice.`, link: rate.link });
+
+  // ===================================================================
+  // Guarded DeFi — the vault applies the rebalance, but only within policy
+  // ===================================================================
+  if (addr.MockVault) {
+    const vault = contract("MockVault");
+    const fromBps = Number(await vault.read("btcBps", []));
+    const minB = Number(await vault.read("minBps", []));
+    const maxB = Number(await vault.read("maxBps", []));
+    const drift = Number(await vault.read("maxDriftBps", []));
+    info("Guarded DeFi (vault)", "Agent acts on its proposal — on-chain, under a band/drift policy",
+      `MockVault policy: allocation must stay in ${minB / 100}–${maxB / 100}% BTC, and may move at most ${drift / 100}% per action. The agent can propose; the vault enforces.`);
+    // policy-respecting step toward the LLM target
+    let target = Math.round(proposal.targetBtcPct * 100);
+    target = Math.max(fromBps - drift, Math.min(fromBps + drift, target));
+    target = Math.max(minB, Math.min(maxB, target));
+    const [okV, whyV] = await vault.read("check", [target]);
+    push({ scenario: "Guarded DeFi (vault)", kind: okV ? "allow" : "reject", status: okV ? "ok" : "rejected", title: "Vault preflight", detail: `rebalance ${fromBps / 100}% → ${target / 100}% BTC → ${okV ? "ALLOW" : "REJECT"} (${whyV})` });
+    const rb = await vault.send(agent, "rebalance", [target, `risk ${signal.riskScore}/100 (${signal.regime})`]);
+    const rbEv = vault.events(rb.receipt.logs).find((e) => e.eventName === "Rebalanced");
+    push({ scenario: "Guarded DeFi (vault)", kind: "onchain", status: "ok", title: "Vault rebalanced on-chain", detail: `Allocation moved ${Number(rbEv?.args.fromBps) / 100}% → ${Number(rbEv?.args.toBps) / 100}% BTC within policy.`, link: rb.link, data: { from: fromBps / 100, to: target / 100 } });
+
+    // A "panic"/adversarial proposal that the vault must refuse: dump to 5%.
+    const panic = 500;
+    info("Guarded DeFi (vault)", "A panic signal tells the agent to dump to 5% BTC", `A bad (or adversarial) model output proposes liquidating almost entirely — well outside the owner's band.`);
+    const [okP, whyP] = await vault.read("check", [panic]);
+    push({ scenario: "Guarded DeFi (vault)", kind: "reject", status: "rejected", title: "Vault preflight → REJECT", detail: `rebalance → 5% BTC → ${whyP}` });
+    const rbX = await vault.send(agent, "rebalance", [panic, "panic: liquidate to 5%"], { allowRevert: true });
+    const whyX = rbX.receipt.status === 1 ? "unexpectedly succeeded" : (decodeRevert(abis.MockVault, rbX.receipt.return_data) || rbX.receipt.error || "reverted");
+    push({ scenario: "Guarded DeFi (vault)", kind: "reject", status: "rejected", title: "On-chain revert — bad action blocked", detail: `rebalance reverted: ${whyX}. The vault stayed within the owner's band; a wrong model output could not move it.`, link: rbX.link });
+  }
 
   // ===================================================================
   // Scenario 2 — Guard blocks an unknown payee  [REJECTED]
@@ -189,7 +230,7 @@ export async function runDemo(emit, { baseUrl = BASE_URL } = {}) {
   const finalAgent = await registry.read("agents", [BigInt(chosen.id)]);
   const jobsF = Number(finalAgent[5]), sumF = Number(finalAgent[6]);
   const receipts = await guard.read("receiptCount", []);
-  push({ scenario: "Summary", kind: "info", title: "Run complete", detail: `${chosen.name} reputation: ${(sumF / jobsF).toFixed(2)}/5 over ${jobsF} jobs · ${receipts} on-chain payment receipts · 1 allowed, 3 guard rejections, escrow approve + refund — all on Tachi signet.`, data: { jobs: jobsF, ratingSum: sumF, receipts: Number(receipts) } });
+  push({ scenario: "Summary", kind: "info", title: "Run complete", detail: `${chosen.name} reputation: ${(sumF / jobsF).toFixed(2)}/5 over ${jobsF} jobs · ${receipts} on-chain payment receipts · 1 paid hire, a policy-capped vault rebalance, 4 blocked actions (unknown payee, over-cap, over-budget, out-of-band rebalance), escrow approve + refund — all on Tachi signet.`, data: { jobs: jobsF, ratingSum: sumF, receipts: Number(receipts) } });
 
   const run = { startedAt: steps[0]?.t, finishedAt: Date.now(), explorer: deployments.explorer, steps };
   fs.writeFileSync(path.join(root, "run.json"), JSON.stringify(run, (k, v) => (typeof v === "bigint" ? v.toString() : v), 2));
