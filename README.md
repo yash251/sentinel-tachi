@@ -82,7 +82,7 @@ See [`deployments.json`](deployments.json) · full tx list in [`TRANSACTIONS.md`
 
 ```bash
 npm install
-cp .env.example .env && node scripts/keygen.mjs   # generate fresh actor keys
+node scripts/keygen.mjs   # writes .env with a fresh, even-Y key per actor (+ RPC)
 npm run fund        # top up actor keys with test sats for gas
 npm run deploy      # deploy the core contracts to Tachi signet
 npm run deploy:vault # deploy the guarded-DeFi MockVault
