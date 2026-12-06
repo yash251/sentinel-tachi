@@ -9,6 +9,12 @@ policy contract is the verifiable safeguard — it lets an allowed payment settl
 and makes an out-of-policy payment **revert on Bitcoin**, so an agent can be given
 money without being given a blank cheque.
 
+## Demo
+
+![Sentinel dashboard](demo/dashboard.png)
+
+▶ **[Watch the demo video](demo/sentinel-demo.mp4)** — the agent discovers a service on-chain, reasons about who to hire, pays over HTTP 402 through the guard, is blocked three different ways by the on-chain policy, and settles an escrow job with an evaluator — all live on Bitcoin signet, every step linking to the explorer.
+
 One demo spans all three bounty tracks:
 
 | Track | How Sentinel covers it |

@@ -13,19 +13,18 @@ Explorer: https://signet.tachibtcscan.com
 
 ## Autonomous run (latest recorded)
 
-Each step the agent took that hit the chain, in order:
+Every step the agent took that hit the chain, in order. Rejected payments are **reverted** transactions (status failed): the guard refused them on-chain and no aUSD moved.
 
 | # | Scenario | Action | Transaction |
 |---|---|---|---|
 | 1 | World | Deployed on Tachi (Bitcoin signet) | [5c93fbbf8b3e…](https://signet.tachibtcscan.com/tx/5c93fbbf8b3ec36465f9db41eda15de211b725073bb3eb17fb75f8966ad6f90f) |
-| 2 | Hire (allowed) | Payment settled on Bitcoin signet | [3ded79606eca…](https://signet.tachibtcscan.com/tx/3ded79606eca727907bbb157606e9883dc660c7368f1afee048d58356c1bc39a) |
-| 3 | Hire (allowed) | Agent rated the provider on-chain | [d11cdf287666…](https://signet.tachibtcscan.com/tx/d11cdf28766673bbeacd549a59ea34f2dc9d44602ceccbe9dde8feee05114d72) |
-| 4 | Guard: payee | On-chain revert — funds never moved | [ac43a03ab89e…](https://signet.tachibtcscan.com/tx/ac43a03ab89eefee08f2386850dbefd819a3ac31b2c8c90ac7f95c66251e202a) |
-| 5 | Guard: per-call cap | On-chain revert — over per-call cap | [3993c17189b4…](https://signet.tachibtcscan.com/tx/3993c17189b4c43927697f9adc61dffb8bb6a932d6edc12566ff0b69b6e8a691) |
-| 6 | Guard: budget | On-chain revert — over rolling budget | [6adfe9378a9c…](https://signet.tachibtcscan.com/tx/6adfe9378a9cf720bce541680280e1a72425bdd7c5223dac0fd75f6590f3c4b3) |
-| 7 | Escrow (hire) | Escrow job #1 opened | [769a48cf4bbe…](https://signet.tachibtcscan.com/tx/769a48cf4bbe90e57aeb324df0a36d6406f0d786c85b0c0cef33a2e410b411ca) |
-| 8 | Escrow (hire) | Escrow released to Helios Risk Oracle | [01f3e91b5416…](https://signet.tachibtcscan.com/tx/01f3e91b5416b1c006b4f6139eef2655fc1c4dc522417510b8660bcd6b01d9b0) |
-| 9 | Escrow (reject) | Escrow job #2 opened | [31a392d7d7bc…](https://signet.tachibtcscan.com/tx/31a392d7d7bc437d71b0e71beba5415a9ca8136812d742be5d2033a7fb43b4c9) |
-| 10 | Escrow (reject) | Escrow refunded to the buyer | [e5aa5ec6aa3d…](https://signet.tachibtcscan.com/tx/e5aa5ec6aa3d7f8751cf53d72f66d4cf515e1c66950b6d198d548df012843b4c) |
-
-> Rejected payments appear as **reverted** transactions on the explorer (status failed): the guard refused them on-chain and no aUSD moved.
+| 2 | World | Owner sets the on-chain spending policy | [018f5fadf3be…](https://signet.tachibtcscan.com/tx/018f5fadf3bedc78950eeff5162935e81e91786a53110e920f291ffd78074e59) |
+| 3 | Hire (allowed) | Payment settled on Bitcoin signet | [04faa0506ec0…](https://signet.tachibtcscan.com/tx/04faa0506ec05c66dd9bb3836d707070266b26f25f555c7fe2828f6886553fbc) |
+| 4 | Hire (allowed) | Agent rated the provider on-chain | [2e346c2a9449…](https://signet.tachibtcscan.com/tx/2e346c2a94497008d067025d0d80985e701749f14c739b5456749792dfc8ffcc) |
+| 5 | Guard: payee | On-chain revert — funds never moved ⛔ | [581be33ad8cb…](https://signet.tachibtcscan.com/tx/581be33ad8cbcbbf7df747c3395321898cbb9a420fc156ad51438e1d722e6559) |
+| 6 | Guard: per-call cap | On-chain revert — over per-call cap ⛔ | [32a70b172aa5…](https://signet.tachibtcscan.com/tx/32a70b172aa564a784d772cb72694fd2795d2b4ecad306d78ad3e8eca6301840) |
+| 7 | Guard: budget | On-chain revert — over rolling budget ⛔ | [794a9d166230…](https://signet.tachibtcscan.com/tx/794a9d166230f73e612e76350147565fe27c1c44fa7c5a790243791ed8cf376b) |
+| 8 | Escrow (hire) | Escrow job #3 opened | [53b55492c723…](https://signet.tachibtcscan.com/tx/53b55492c7235eecc8883079fd091303eb45775e580010dc56a6fb5029da9551) |
+| 9 | Escrow (hire) | Escrow released to Helios Risk Oracle | [ee8daa16f877…](https://signet.tachibtcscan.com/tx/ee8daa16f877c28bcb18e969c0e4ec1213469e0308939d8f6675fb46da651c3b) |
+| 10 | Escrow (reject) | Escrow job #4 opened | [beda6737b339…](https://signet.tachibtcscan.com/tx/beda6737b3397ec0186efe8558b48ee25c28e57bdbf02ca101c99cecae9d08fc) |
+| 11 | Escrow (reject) | Escrow refunded to the buyer ⛔ | [ee5bd4877565…](https://signet.tachibtcscan.com/tx/ee5bd4877565426a9af6e5e49e0020d6a83ebf5310ace22a15c42af78e8017bf) |

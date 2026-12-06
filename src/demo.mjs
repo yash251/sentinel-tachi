@@ -57,12 +57,14 @@ export async function runDemo(emit, { baseUrl = BASE_URL } = {}) {
     `PolicyGuard, AgentRegistry, Escrow and the aUSD token are live on signet (chain ${deployments.chainId}).`,
     { kind: "onchain", data: { contracts: deployments.contracts }, link: deployments.contracts.PolicyGuard.deployTx });
 
-  const [ok0, reason0] = [true, "ok"]; // noop keep
   const perCallCapWei = POLICY.perCallCapAUSD * ONE;
   const budgetCapWei = POLICY.budgetCapAUSD * ONE;
-  info("World", "Owner's on-chain spending policy",
+  // Owner (re)applies the policy, which also resets the rolling budget window so
+  // each run starts clean. In production the window just elapses on its own.
+  const policyTx = await guard.send(owner, "setPolicy", [budgetCapWei, perCallCapWei, POLICY.windowSecs]);
+  info("World", "Owner sets the on-chain spending policy",
     `Per-call cap ${POLICY.perCallCapAUSD} aUSD · rolling budget ${POLICY.budgetCapAUSD} aUSD · allowlist enforced. The agent holds no custody — it can only ask the guard to pay.`,
-    { data: { perCallCapAUSD: POLICY.perCallCapAUSD.toString(), budgetCapAUSD: POLICY.budgetCapAUSD.toString() } });
+    { kind: "onchain", link: policyTx.link, data: { perCallCapAUSD: POLICY.perCallCapAUSD.toString(), budgetCapAUSD: POLICY.budgetCapAUSD.toString() } });
 
   // ===================================================================
   // Scenario 1 — Discover, hire, pay (x402), consume, rate  [ALLOWED]
