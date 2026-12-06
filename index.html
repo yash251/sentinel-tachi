@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sentinel — guardrails for agentic commerce on Bitcoin</title>
+<style>
+  :root{
+    --bg:#07080c; --panel:#0e1016; --panel2:#12151e; --line:#1e2330;
+    --fg:#e8ecf4; --muted:#8a93a6; --faint:#5a6376;
+    --btc:#f7931a; --agent:#8b5cf6; --ok:#22c55e; --bad:#ef4444; --chain:#f7931a; --http:#38bdf8; --decide:#a78bfa;
+    --mono:"SFMono-Regular",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,rgba(247,147,26,.08),transparent),radial-gradient(900px 500px at -10% 10%,rgba(139,92,246,.08),transparent),var(--bg);color:var(--fg);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5}
+  a{color:inherit}
+  .wrap{max-width:1280px;margin:0 auto;padding:22px 20px 80px}
+  header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+  .logo{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--btc),var(--agent));display:grid;place-items:center;font-weight:800;color:#0b0b0b;box-shadow:0 0 30px rgba(247,147,26,.35)}
+  h1{font-size:20px;margin:0;letter-spacing:.2px}
+  .tag{color:var(--muted);font-size:13px;margin-top:1px}
+  .net{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .pill{font-size:12px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:var(--panel)}
+  .pill b{color:var(--btc)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block;margin-right:6px;box-shadow:0 0 8px var(--ok)}
+  .run{background:linear-gradient(135deg,var(--btc),#ffb454);color:#120a00;border:0;padding:10px 18px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 6px 20px rgba(247,147,26,.3)}
+  .run:disabled{opacity:.6;cursor:default}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 20px}
+  .chip{display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12.5px;text-decoration:none}
+  .chip .k{color:var(--muted)} .chip .v{font-family:var(--mono);color:var(--fg)} .chip:hover{border-color:var(--btc)}
+  .grid{display:grid;grid-template-columns:330px 1fr;gap:20px}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .panel h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:0 0 12px}
+  .prov{border:1px solid var(--line);border-radius:11px;padding:12px;margin-bottom:10px;background:var(--panel2)}
+  .prov .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .prov .name{font-weight:650}
+  .badge{font-size:10.5px;padding:3px 7px;border-radius:999px;font-weight:600}
+  .badge.allow{background:rgba(34,197,94,.14);color:#86efac;border:1px solid rgba(34,197,94,.3)}
+  .badge.block{background:rgba(239,68,68,.12);color:#fca5a5;border:1px solid rgba(239,68,68,.3)}
+  .prov .blurb{color:var(--muted);font-size:12px;margin:6px 0 8px}
+  .prov .meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+  .stars{color:var(--btc);letter-spacing:1px}
+  .kv{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px dashed var(--line)}
+  .kv:last-child{border:0} .kv .v{font-family:var(--mono)}
+  .meter{height:9px;border-radius:6px;background:#191d28;overflow:hidden;margin:8px 0 4px;border:1px solid var(--line)}
+  .meter>div{height:100%;background:linear-gradient(90deg,var(--ok),var(--btc));width:0;transition:width .5s}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-bottom:12px}
+  .legend span{display:flex;align-items:center;gap:5px}
+  .sq{width:9px;height:9px;border-radius:3px;display:inline-block}
+  #feed{display:flex;flex-direction:column;gap:10px}
+  .scn{margin:14px 0 4px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);display:flex;align-items:center;gap:8px}
+  .scn::after{content:"";flex:1;height:1px;background:var(--line)}
+  .card{border:1px solid var(--line);border-left-width:3px;border-radius:11px;padding:12px 14px;background:var(--panel);animation:in .35s ease}
+  @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .card .h{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .card .title{font-weight:620;font-size:14.5px}
+  .card .detail{color:var(--muted);font-size:13px;margin-top:5px}
+  .card .mini{font-size:11.5px;color:var(--agent);font-weight:600;border:1px solid rgba(139,92,246,.35);background:rgba(139,92,246,.1);padding:2px 7px;border-radius:999px}
+  .card a.tx{display:inline-flex;align-items:center;gap:6px;margin-top:9px;font-size:12px;font-family:var(--mono);color:var(--btc);text-decoration:none;border:1px solid var(--line);padding:5px 9px;border-radius:8px}
+  .card a.tx:hover{border-color:var(--btc);background:rgba(247,147,26,.07)}
+  .k-onchain{border-left-color:var(--chain)} .k-allow{border-left-color:var(--ok)} .k-reject{border-left-color:var(--bad)}
+  .k-decision{border-left-color:var(--decide)} .k-http{border-left-color:var(--http)} .k-info{border-left-color:var(--line)}
+  .tagk{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;padding:2px 7px;border-radius:6px;font-weight:700}
+  .t-onchain{background:rgba(247,147,26,.14);color:var(--btc)} .t-allow{background:rgba(34,197,94,.14);color:#86efac}
+  .t-reject{background:rgba(239,68,68,.14);color:#fca5a5} .t-decision{background:rgba(167,139,250,.16);color:#c4b5fd}
+  .t-http{background:rgba(56,189,248,.14);color:#7dd3fc} .t-info{background:#1a1f2b;color:var(--muted)}
+  .sig{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  .sig div{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+  .sig .n{font-size:17px;font-weight:700} .sig .l{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .empty{color:var(--faint);font-size:13px;text-align:center;padding:30px}
+  footer{margin-top:30px;color:var(--faint);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">S</div>
+    <div>
+      <h1>Sentinel</h1>
+      <div class="tag">On-chain guardrails for AI agents that pay each other</div>
+    </div>
+    <div class="net">
+      <span class="pill"><span class="dot"></span>Tachi · <b>Bitcoin signet</b></span>
+      <button class="run" id="run">▶ Run the agent</button>
+    </div>
+  </header>
+
+  <div class="chips" id="chips"></div>
+
+  <div class="grid">
+    <aside>
+      <div class="panel" style="margin-bottom:16px">
+        <h2>Owner policy (on-chain)</h2>
+        <div class="kv"><span>Per-call cap</span><span class="v" id="perCall">—</span></div>
+        <div class="kv"><span>Rolling budget</span><span class="v" id="budget">—</span></div>
+        <div class="meter"><div id="budgetBar"></div></div>
+        <div class="kv" style="border:0"><span>Spent this window</span><span class="v" id="spent">—</span></div>
+        <div class="kv"><span>Payment receipts</span><span class="v" id="receipts">—</span></div>
+        <div class="kv"><span>Owner aUSD</span><span class="v" id="ownerBal">—</span></div>
+      </div>
+      <div class="panel">
+        <h2>Service agents (ERC-8004 registry)</h2>
+        <div id="providers"><div class="empty">loading…</div></div>
+      </div>
+    </aside>
+
+    <main class="panel">
+      <h2>Autonomous run — live on signet</h2>
+      <div class="legend">
+        <span><i class="sq" style="background:var(--ok)"></i>allowed</span>
+        <span><i class="sq" style="background:var(--bad)"></i>guard rejected</span>
+        <span><i class="sq" style="background:var(--chain)"></i>on-chain tx</span>
+        <span><i class="sq" style="background:var(--decide)"></i>agent decision</span>
+        <span><i class="sq" style="background:var(--http)"></i>http 402</span>
+      </div>
+      <div id="feed"><div class="empty">Press <b>Run the agent</b> to watch the agent discover, pay, get blocked, and settle — all on Bitcoin signet. Or showing the last recorded run below.</div></div>
+    </main>
+  </div>
+  <footer>Sentinel · EVM agentic commerce on Bitcoin via Tachi · x402 + ERC-8004 + guarded DeFi</footer>
+</div>
+
+<script>
+const $ = (s)=>document.querySelector(s);
+let EXPLORER="https://signet.tachibtcscan.com", BUDGET=1;
+const shrink=(a)=>a? a.slice(0,6)+"…"+a.slice(-4):"";
+
+async function loadWorld(){
+  try{
+    const w = await (await fetch("/api/world")).json();
+    if(w.error) return;
+    EXPLORER=w.explorer; BUDGET=w.policy.budgetCapAUSD;
+    const c=w.contracts;
+    $("#chips").innerHTML = Object.entries(c).map(([n,v])=>
+      `<a class="chip" target="_blank" href="${v.deployTx}"><span class="k">${n}</span><span class="v">${shrink(v.address)}</span></a>`).join("")
+      + `<span class="chip"><span class="k">chain</span><span class="v">${w.chainId}</span></span>`;
+    $("#perCall").textContent = w.policy.perCallCapAUSD+" aUSD";
+    $("#budget").textContent = w.policy.budgetCapAUSD+" aUSD";
+    setBudget(w.spentAUSD);
+    $("#receipts").textContent = w.receipts;
+    $("#ownerBal").textContent = w.ownerBalanceAUSD.toLocaleString()+" aUSD";
+    $("#providers").innerHTML = w.providers.map(p=>{
+      const stars = p.jobs? "★".repeat(Math.round(p.ratingBps/2000))+"☆".repeat(5-Math.round(p.ratingBps/2000)) : "—";
+      return `<div class="prov"><div class="top"><span class="name">${p.name}</span>
+        <span class="badge ${p.allowlisted?'allow':'block'}">${p.allowlisted?'allowlisted':'not allowed'}</span></div>
+        <div class="blurb">${p.blurb||p.capability}</div>
+        <div class="meta"><span>${p.price} aUSD / call</span><span class="stars" title="${p.jobs} jobs">${stars} ${p.jobs?('· '+(p.ratingBps/100).toFixed(0)+'%'):''}</span></div></div>`;
+    }).join("");
+  }catch(e){}
+}
+function setBudget(spent){
+  $("#spent").textContent = spent+" aUSD";
+  $("#budgetBar").style.width = Math.min(100,(spent/BUDGET)*100)+"%";
+}
+
+const SCN_ORDER=[];
+function scnHeader(name){
+  if(SCN_ORDER.includes(name)) return;
+  SCN_ORDER.push(name);
+  const h=document.createElement("div"); h.className="scn"; h.textContent=name;
+  $("#feed").appendChild(h);
+}
+function render(step){
+  scnHeader(step.scenario);
+  const kind = step.status==="rejected" ? "reject" : (step.kind||"info");
+  const card=document.createElement("div");
+  card.className="card k-"+kind;
+  let extra="";
+  if(step.data && step.data.brain) extra=`<span class="mini">brain: ${step.data.brain}</span>`;
+  let sig="";
+  if(step.data && step.data.signal){
+    const s=step.data.signal;
+    sig=`<div class="sig">
+      <div><div class="n">${s.riskScore}</div><div class="l">risk /100</div></div>
+      <div><div class="n">${s.regime}</div><div class="l">regime</div></div>
+      <div><div class="n">${s.annualizedVolPct}%</div><div class="l">ann vol</div></div>
+      <div><div class="n">$${(s.price/1000).toFixed(1)}k</div><div class="l">btc px</div></div></div>`;
+  }
+  card.innerHTML=`<div class="h"><span class="tagk t-${kind}">${kind}</span>
+    <span class="title">${step.title}</span>${extra}</div>
+    ${step.detail?`<div class="detail">${step.detail}</div>`:""}
+    ${sig}
+    ${step.link?`<a class="tx" target="_blank" href="${step.link}">⛓ view transaction on signet explorer ↗</a>`:""}`;
+  $("#feed").appendChild(card);
+  card.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+async function loadLastRun(){
+  try{
+    const r=await (await fetch("/api/run")).json();
+    if(r.steps && r.steps.length){ $("#feed").innerHTML=""; SCN_ORDER.length=0; r.steps.forEach(render); }
+  }catch(e){}
+}
+
+$("#run").onclick=()=>{
+  $("#run").disabled=true; $("#run").textContent="● running…";
+  $("#feed").innerHTML=""; SCN_ORDER.length=0;
+  const es=new EventSource("/api/stream");
+  es.addEventListener("step",(e)=>{
+    const step=JSON.parse(e.data); render(step);
+    if(step.title && step.title.includes("Payment settled")) loadWorld();
+  });
+  es.addEventListener("done",()=>{ es.close(); $("#run").disabled=false; $("#run").textContent="▶ Run again"; loadWorld(); });
+  es.addEventListener("error",()=>{ es.close(); $("#run").disabled=false; $("#run").textContent="▶ Run the agent"; });
+};
+
+loadWorld(); loadLastRun();
+</script>
+</body>
+</html>
