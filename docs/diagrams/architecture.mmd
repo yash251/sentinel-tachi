@@ -1,0 +1,27 @@
+flowchart TB
+  subgraph OFF["Off-chain"]
+    O["Owner<br/>sets policy once"]
+    B["Buyer agent<br/>discover · decide · pay · rate"]
+    L["LLM reasoner<br/>rule-based fallback"]
+    S["Service agents<br/>HTTP 402 endpoints"]
+    E["Evaluator agent"]
+  end
+  subgraph TACHI["Tachi EVM on Bitcoin signet"]
+    R["AgentRegistry<br/>discovery + reputation"]
+    G["PolicyGuard<br/>per-call cap · budget · allowlist"]
+    T["PaymentToken<br/>aUSD"]
+    X["Escrow<br/>designated evaluator"]
+    V["MockVault<br/>band + drift policy"]
+  end
+  O -->|"setPolicy / setPayee / setAgent"| G
+  B <-->|"chooseProvider / proposeRebalance"| L
+  B -->|"discover"| R
+  B -->|"request, gets 402 invoice"| S
+  B -->|"authorizeAndPay"| G
+  G -->|"transferFrom owner to payee"| T
+  S -->|"verify PaymentReceipt"| G
+  B -->|"recordFeedback"| R
+  B -->|"rebalance"| V
+  O -->|"openJob"| X
+  E -->|"approve / reject"| X
+  X -->|"recordFeedbackFor"| R

@@ -32,64 +32,13 @@ Agents and services run off-chain; everything that moves value or records trust
 is a contract call on Tachi. The owner never hands the agent a key to their
 funds — the agent can only ask `PolicyGuard` to pay.
 
-```mermaid
-flowchart LR
-  subgraph OFF["Off-chain"]
-    O["Owner<br/>sets policy once"]
-    B["Buyer agent<br/>discover · decide · pay · rate"]
-    L["LLM reasoner<br/>rule-based fallback"]
-    S["Service agents<br/>HTTP 402 endpoints"]
-    E["Evaluator agent"]
-  end
-  subgraph TACHI["Tachi EVM on Bitcoin signet"]
-    R["AgentRegistry<br/>discovery + reputation"]
-    G["PolicyGuard<br/>per-call cap · budget · allowlist"]
-    T["PaymentToken<br/>aUSD"]
-    X["Escrow<br/>designated evaluator"]
-    V["MockVault<br/>band + drift policy"]
-  end
-  O -->|"setPolicy / setPayee / setAgent"| G
-  B <-->|"chooseProvider / proposeRebalance"| L
-  B -->|"discover"| R
-  B -->|"request, gets 402 invoice"| S
-  B -->|"authorizeAndPay"| G
-  G -->|"transferFrom owner to payee"| T
-  S -->|"verify PaymentReceipt"| G
-  B -->|"recordFeedback"| R
-  B -->|"rebalance"| V
-  O -->|"openJob"| X
-  E -->|"approve / reject"| X
-  X -->|"recordFeedbackFor"| R
-```
+![Sentinel architecture: off-chain agents calling contracts on Tachi](demo/architecture.png)
 
 The guarded x402 payment, step by step:
 
-```mermaid
-sequenceDiagram
-  autonumber
-  participant B as Buyer agent
-  participant R as AgentRegistry
-  participant S as Service agent
-  participant G as PolicyGuard
-  participant T as aUSD token
-  B->>R: discover("btc-risk-signal")
-  R-->>B: candidates, price, reputation
-  B->>S: request signal
-  S-->>B: 402 Payment Required (price + invoice)
-  B->>G: check(owner, payee, amount) as a free read
-  alt within policy
-    B->>G: authorizeAndPay(owner, payee, amount, invoiceId)
-    G->>T: transferFrom(owner, payee, amount)
-    G-->>B: PaymentReceipt event
-    B->>S: retry with the receipt
-    S->>G: verify the receipt on-chain
-    S-->>B: 200 with the risk signal
-    B->>R: recordFeedback(id, score, invoiceId)
-  else out of policy
-    B->>G: authorizeAndPay(owner, payee, amount, invoiceId)
-    G--xB: revert with PayeeNotAllowed, OverPerCallCap or OverBudget
-  end
-```
+![Sequence of a guarded x402 payment](demo/payment-flow.png)
+
+Diagram sources (Mermaid) are in [`docs/diagrams/`](docs/diagrams/).
 
 ## What the agent does autonomously
 

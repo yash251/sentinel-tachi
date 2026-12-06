@@ -1,0 +1,24 @@
+sequenceDiagram
+  autonumber
+  participant B as Buyer agent
+  participant R as AgentRegistry
+  participant S as Service agent
+  participant G as PolicyGuard
+  participant T as aUSD token
+  B->>R: discover("btc-risk-signal")
+  R-->>B: candidates, price, reputation
+  B->>S: request signal
+  S-->>B: 402 Payment Required (price + invoice)
+  B->>G: check(owner, payee, amount) as a free read
+  alt within policy
+    B->>G: authorizeAndPay(owner, payee, amount, invoiceId)
+    G->>T: transferFrom(owner, payee, amount)
+    G-->>B: PaymentReceipt event
+    B->>S: retry with the receipt
+    S->>G: verify the receipt on-chain
+    S-->>B: 200 with the risk signal
+    B->>R: recordFeedback(id, score, invoiceId)
+  else out of policy
+    B->>G: authorizeAndPay(owner, payee, amount, invoiceId)
+    G--xB: revert with PayeeNotAllowed, OverPerCallCap or OverBudget
+  end
