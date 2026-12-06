@@ -16,7 +16,9 @@ money without being given a blank cheque.
 
 ![Sentinel dashboard](demo/dashboard.png)
 
-▶ **[Watch the demo video](demo/sentinel-demo.mp4)** — the agent discovers a service on-chain, reasons about who to hire, pays over HTTP 402 through the guard, is blocked three different ways by the on-chain policy, and settles an escrow job with an evaluator — all live on Bitcoin signet, every step linking to the explorer.
+▶ **[Watch the narrated walkthrough (3.5 min)](demo/sentinel-walkthrough.mp4)** · [short silent cut (46s)](demo/sentinel-demo.mp4)
+
+The walkthrough follows one real run: the agent discovers a service on-chain, reasons about who to hire, pays over HTTP 402 through the guard, is blocked four different ways on-chain, and settles an escrow job with an evaluator — all live on Bitcoin signet, every step linking to the explorer.
 
 One demo spans all three bounty tracks:
 
