@@ -11,7 +11,8 @@
     "demo": "node src/demo.mjs",
     "serve": "node src/server.mjs",
     "service-agent": "node src/agents/service-agent.mjs",
-    "deploy:vault": "node src/deploy-vault.mjs"
+    "deploy:vault": "node src/deploy-vault.mjs",
+    "snapshot": "node scripts/snapshot.mjs"
   },
   "keywords": [],
   "author": "",

@@ -1,0 +1,76 @@
+{
+  "network": "tachi-signet",
+  "chainId": 1413695561,
+  "explorer": "https://signet.tachibtcscan.com",
+  "contracts": {
+    "PaymentToken": {
+      "address": "0xc9a4f5e73dd4fd8eb94db60a176b9e1627dc25f9",
+      "deployTx": "https://signet.tachibtcscan.com/tx/c0b0a289d0919053ea98fd54bead52972d82aff6cf2f1494ca18886bdcfb04db"
+    },
+    "AgentRegistry": {
+      "address": "0x618358444860ab166c2778484a7cf2c150d6f2d2",
+      "deployTx": "https://signet.tachibtcscan.com/tx/0fbdb498dde411537ecfa0d4f6a6bca741120c3539df1cdce9d06d0834cd1256"
+    },
+    "PolicyGuard": {
+      "address": "0x5a21c8047e2bf90f8d6eb144cff924eb5908a968",
+      "deployTx": "https://signet.tachibtcscan.com/tx/5c93fbbf8b3ec36465f9db41eda15de211b725073bb3eb17fb75f8966ad6f90f"
+    },
+    "Escrow": {
+      "address": "0xf5ad70798d49d13142e7d71dc9bc11261147e599",
+      "deployTx": "https://signet.tachibtcscan.com/tx/a1d6a94c7b2c3f21374718f515851d7955aa78f389fcc11ae8ce4385af20a6db"
+    },
+    "MockVault": {
+      "address": "0xa4fa6b0aac6130ad35b2b903b6f0b935cb8f81e3",
+      "deployTx": "https://signet.tachibtcscan.com/tx/aaf479980046740a78652b67f78de132dc68e35bbeb5a782219a2c91a42a68d4"
+    }
+  },
+  "owner": "0x36215883efc24c672abb90639591fea00f21cee9",
+  "agent": "0xb8307603e3750db0344a386b34192b34e50e5e97",
+  "evaluator": "0xfe57ba27f0491d5e45b7ff92bb4f950bea25a8da",
+  "policy": {
+    "perCallCapAUSD": 45,
+    "budgetCapAUSD": 50
+  },
+  "spentAUSD": 40,
+  "receipts": 3,
+  "ownerBalanceAUSD": 999790,
+  "vault": {
+    "btcPct": 35,
+    "minPct": 20,
+    "maxPct": 80,
+    "maxDriftPct": 25
+  },
+  "providers": [
+    {
+      "id": 1,
+      "name": "Helios Risk Oracle",
+      "slug": "helios",
+      "blurb": "Volatility-regime BTC risk scoring. Proven, allowlisted.",
+      "payTo": "0xACBb0f61C0cD8E1f32C2F7328ae1eED47B6ea05C",
+      "capability": "btc-risk-signal",
+      "endpoint": "http://localhost:8787/agent/helios/signal",
+      "price": 40,
+      "jobs": 9,
+      "ratingSum": 44,
+      "ratingBps": 9778,
+      "active": true,
+      "allowlisted": true
+    },
+    {
+      "id": 2,
+      "name": "Nyx Signals",
+      "slug": "nyx",
+      "blurb": "Cheaper newcomer. Unproven, not on the owner's allowlist.",
+      "payTo": "0x705cB3dCd4cE0Dfe5876Ca1BE058A9DE30651AC2",
+      "capability": "btc-risk-signal",
+      "endpoint": "http://localhost:8787/agent/nyx/signal",
+      "price": 25,
+      "jobs": 0,
+      "ratingSum": 0,
+      "ratingBps": 0,
+      "active": true,
+      "allowlisted": false
+    }
+  ],
+  "snapshotAt": "2026-12-06T15:23:21.882Z"
+}
