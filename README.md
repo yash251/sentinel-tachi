@@ -23,6 +23,71 @@ One demo spans all three bounty tracks:
 | **Discover & hire agents — ERC-8004** | Service agents register a capability, endpoint and price in an on-chain `AgentRegistry`. The buyer discovers them by capability, hires one, and records settlement-bound feedback → on-chain reputation. Stretch: an **ERC-8183-style escrow** with a **designated evaluator** that approves/rejects work. |
 | **Guarded agentic DeFi** | The buyer agent consumes the risk signal and rebalances a `MockVault`, but the vault enforces an on-chain **band** (20–80% BTC) and **max drift per action** (25%) — so even when the model proposes cutting to 25%, the vault only permits a policy-capped step, and a panic "dump to 5%" **reverts on-chain**. Separately, `PolicyGuard` enforces a per-call cap, rolling budget and payee allowlist on payments. The demo shows **allowed and rejected actions** for both, as real transactions on signet. |
 
+## Architecture
+
+Agents and services run off-chain; everything that moves value or records trust
+is a contract call on Tachi. The owner never hands the agent a key to their
+funds — the agent can only ask `PolicyGuard` to pay.
+
+```mermaid
+flowchart LR
+  subgraph OFF["Off-chain"]
+    O["Owner<br/>sets policy once"]
+    B["Buyer agent<br/>discover · decide · pay · rate"]
+    L["LLM reasoner<br/>rule-based fallback"]
+    S["Service agents<br/>HTTP 402 endpoints"]
+    E["Evaluator agent"]
+  end
+  subgraph TACHI["Tachi EVM on Bitcoin signet"]
+    R["AgentRegistry<br/>discovery + reputation"]
+    G["PolicyGuard<br/>per-call cap · budget · allowlist"]
+    T["PaymentToken<br/>aUSD"]
+    X["Escrow<br/>designated evaluator"]
+    V["MockVault<br/>band + drift policy"]
+  end
+  O -->|"setPolicy / setPayee / setAgent"| G
+  B <-->|"chooseProvider / proposeRebalance"| L
+  B -->|"discover"| R
+  B -->|"request, gets 402 invoice"| S
+  B -->|"authorizeAndPay"| G
+  G -->|"transferFrom owner to payee"| T
+  S -->|"verify PaymentReceipt"| G
+  B -->|"recordFeedback"| R
+  B -->|"rebalance"| V
+  O -->|"openJob"| X
+  E -->|"approve / reject"| X
+  X -->|"recordFeedbackFor"| R
+```
+
+The guarded x402 payment, step by step:
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant B as Buyer agent
+  participant R as AgentRegistry
+  participant S as Service agent
+  participant G as PolicyGuard
+  participant T as aUSD token
+  B->>R: discover("btc-risk-signal")
+  R-->>B: candidates, price, reputation
+  B->>S: request signal
+  S-->>B: 402 Payment Required (price + invoice)
+  B->>G: check(owner, payee, amount) as a free read
+  alt within policy
+    B->>G: authorizeAndPay(owner, payee, amount, invoiceId)
+    G->>T: transferFrom(owner, payee, amount)
+    G-->>B: PaymentReceipt event
+    B->>S: retry with the receipt
+    S->>G: verify the receipt on-chain
+    S-->>B: 200 with the risk signal
+    B->>R: recordFeedback(id, score, invoiceId)
+  else out of policy
+    B->>G: authorizeAndPay(owner, payee, amount, invoiceId)
+    G--xB: revert with PayeeNotAllowed, OverPerCallCap or OverBudget
+  end
+```
+
 ## What the agent does autonomously
 
 The **buyer agent** (`src/agents/buyer-agent.mjs`) runs an end-to-end loop with no
