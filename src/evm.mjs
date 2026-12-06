@@ -44,17 +44,21 @@ export async function waitForReceipt(hash, tries = 90) {
   throw new Error(`no receipt for ${hash}`);
 }
 
-/** Deploy init code or call a contract. Returns { receipt, hash, link }. */
-export async function sendEvm(a, build) {
+/** Deploy init code or call a contract. Returns { receipt, hash, link }.
+ *  opts.allowRevert: send even if the call would revert (to produce a real
+ *  on-chain rejection artifact); the returned receipt will have status 0. */
+export async function sendEvm(a, build, opts = {}) {
   const sim = await client.evmCall(
     "initCode" in build
       ? { from: a.address, data: build.initCode }
       : { from: a.address, to: build.to, data: build.data }
   );
-  if (sim.status !== 1) throw new Error(`simulation failed: ${sim.error || "revert"} ${sim.return_data || ""}`);
-  if (sim.gas_used > 1_000_000) throw new Error(`gas ${sim.gas_used} exceeds 1M per-tx limit`);
+  if (sim.status !== 1 && !opts.allowRevert) throw new Error(`simulation failed: ${sim.error || "revert"} ${sim.return_data || ""}`);
+  if (sim.status === 1 && sim.gas_used > 1_000_000) throw new Error(`gas ${sim.gas_used} exceeds 1M per-tx limit`);
   // Headroom for runtime variance, but never above Tachi's hard 1M-gas/tx cap.
-  let gasLimit = BigInt(Math.ceil(sim.gas_used * 1.25));
+  // On an intended revert, sim.gas_used is partial, so floor it at a safe value.
+  const base = sim.status === 1 ? sim.gas_used : Math.max(sim.gas_used || 0, 120000);
+  let gasLimit = BigInt(Math.ceil(base * 1.25));
   if (gasLimit > 1_000_000n) gasLimit = 1_000_000n;
   const coins = await spendable(a.pubKey);
   const maxFee = maxGasFeeSats({ gasLimit, gasPrice: 1n });

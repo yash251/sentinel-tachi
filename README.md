@@ -23,8 +23,9 @@ The **buyer agent** (`src/agents/buyer-agent.mjs`) runs an end-to-end loop with 
 human in the hoop:
 
 1. **Discover** candidate service agents on-chain by capability (`AgentRegistry.discover`).
-2. **Reason** — a Claude-powered decision picks which provider to hire given price
-   and on-chain reputation, and later turns the risk signal into a rebalance proposal.
+2. **Reason** — an LLM-powered decision picks which provider to hire given price
+   and on-chain reputation, and later turns the risk signal into a rebalance proposal
+   (with a deterministic rule-based fallback so it always runs).
 3. **Request** the service → receives **HTTP 402** with price + invoice.
 4. **Preflight** the payment against the policy (`PolicyGuard.check`, a free read).
 5. **Pay** through `PolicyGuard.authorizeAndPay` — the guard enforces the policy and
@@ -48,7 +49,7 @@ Bitcoin signet** (chain id `1413695561`), gas paid in sats from VTXOs:
 
 ## Deployed contracts (Tachi signet)
 
-See [`deployments.json`](deployments.json). Explorer: https://signet.tachibtcscan.com
+See [`deployments.json`](deployments.json) · full tx list in [`TRANSACTIONS.md`](TRANSACTIONS.md). Explorer: https://signet.tachibtcscan.com
 
 | Contract | Address |
 |---|---|

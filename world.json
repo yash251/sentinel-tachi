@@ -1,0 +1,37 @@
+{
+  "providers": [
+    {
+      "role": "ANALYST_A",
+      "slug": "helios",
+      "name": "Helios Risk Oracle",
+      "capability": "btc-risk-signal",
+      "priceAUSD": "40",
+      "blurb": "Volatility-regime BTC risk scoring. Proven, allowlisted.",
+      "id": 1,
+      "address": "0xacbb0f61c0cd8e1f32c2f7328ae1eed47b6ea05c",
+      "endpoint": "http://localhost:8787/agent/helios/signal"
+    },
+    {
+      "role": "ANALYST_B",
+      "slug": "nyx",
+      "name": "Nyx Signals",
+      "capability": "btc-risk-signal",
+      "priceAUSD": "25",
+      "blurb": "Cheaper newcomer. Unproven, not on the owner's allowlist.",
+      "id": 2,
+      "address": "0x705cb3dcd4ce0dfe5876ca1be058a9de30651ac2",
+      "endpoint": "http://localhost:8787/agent/nyx/signal"
+    }
+  ],
+  "owner": "0x36215883efc24c672abb90639591fea00f21cee9",
+  "agent": "0xb8307603e3750db0344a386b34192b34e50e5e97",
+  "evaluator": "0xfe57ba27f0491d5e45b7ff92bb4f950bea25a8da",
+  "policy": {
+    "perCallCapAUSD": "45",
+    "budgetCapAUSD": "50",
+    "windowSecs": "86400"
+  },
+  "allowlisted": [
+    "0xacbb0f61c0cd8e1f32c2f7328ae1eed47b6ea05c"
+  ]
+}
