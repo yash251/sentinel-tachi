@@ -1,0 +1,401 @@
+{
+  "startedAt": 1796566643855,
+  "finishedAt": 1796566718243,
+  "explorer": "https://signet.tachibtcscan.com",
+  "steps": [
+    {
+      "seq": 0,
+      "t": 1796566643855,
+      "scenario": "World",
+      "kind": "onchain",
+      "title": "Deployed on Tachi (Bitcoin signet)",
+      "detail": "PolicyGuard, AgentRegistry, Escrow and the aUSD token are live on signet (chain 1413695561).",
+      "data": {
+        "contracts": {
+          "PaymentToken": {
+            "address": "0xc9a4f5e73dd4fd8eb94db60a176b9e1627dc25f9",
+            "deployTx": "https://signet.tachibtcscan.com/tx/c0b0a289d0919053ea98fd54bead52972d82aff6cf2f1494ca18886bdcfb04db"
+          },
+          "AgentRegistry": {
+            "address": "0x618358444860ab166c2778484a7cf2c150d6f2d2",
+            "deployTx": "https://signet.tachibtcscan.com/tx/0fbdb498dde411537ecfa0d4f6a6bca741120c3539df1cdce9d06d0834cd1256"
+          },
+          "PolicyGuard": {
+            "address": "0x5a21c8047e2bf90f8d6eb144cff924eb5908a968",
+            "deployTx": "https://signet.tachibtcscan.com/tx/5c93fbbf8b3ec36465f9db41eda15de211b725073bb3eb17fb75f8966ad6f90f"
+          },
+          "Escrow": {
+            "address": "0xf5ad70798d49d13142e7d71dc9bc11261147e599",
+            "deployTx": "https://signet.tachibtcscan.com/tx/a1d6a94c7b2c3f21374718f515851d7955aa78f389fcc11ae8ce4385af20a6db"
+          },
+          "MockVault": {
+            "address": "0xa4fa6b0aac6130ad35b2b903b6f0b935cb8f81e3",
+            "deployTx": "https://signet.tachibtcscan.com/tx/aaf479980046740a78652b67f78de132dc68e35bbeb5a782219a2c91a42a68d4"
+          }
+        }
+      },
+      "link": "https://signet.tachibtcscan.com/tx/5c93fbbf8b3ec36465f9db41eda15de211b725073bb3eb17fb75f8966ad6f90f"
+    },
+    {
+      "seq": 1,
+      "t": 1796566651227,
+      "scenario": "World",
+      "kind": "onchain",
+      "title": "Owner sets the on-chain spending policy",
+      "detail": "Per-call cap 45 aUSD · rolling budget 50 aUSD · allowlist enforced. The agent holds no custody — it can only ask the guard to pay.",
+      "link": "https://signet.tachibtcscan.com/tx/90b5ae1c99140dbd579f25bfa1dccb6fc9400520935def06d44049dd979a8210",
+      "data": {
+        "perCallCapAUSD": "45",
+        "budgetCapAUSD": "50"
+      }
+    },
+    {
+      "seq": 2,
+      "t": 1796566652094,
+      "scenario": "Hire (allowed)",
+      "kind": "onchain",
+      "title": "Agent discovers services on-chain",
+      "detail": "Querying AgentRegistry.discover(\"btc-risk-signal\")…"
+    },
+    {
+      "seq": 3,
+      "t": 1796566653016,
+      "scenario": "Hire (allowed)",
+      "kind": "onchain",
+      "title": "Discovered candidates",
+      "detail": "2 active \"btc-risk-signal\" agents on-chain.",
+      "data": {
+        "candidates": [
+          {
+            "id": 1,
+            "payTo": "0xACBb0f61C0cD8E1f32C2F7328ae1eED47B6ea05C",
+            "capability": "btc-risk-signal",
+            "endpoint": "http://localhost:8787/agent/helios/signal",
+            "price": 40,
+            "jobs": 7,
+            "ratingBps": 9714,
+            "name": "Helios Risk Oracle",
+            "slug": "helios"
+          },
+          {
+            "id": 2,
+            "payTo": "0x705cB3dCd4cE0Dfe5876Ca1BE058A9DE30651AC2",
+            "capability": "btc-risk-signal",
+            "endpoint": "http://localhost:8787/agent/nyx/signal",
+            "price": 25,
+            "jobs": 0,
+            "ratingBps": 0,
+            "name": "Nyx Signals",
+            "slug": "nyx"
+          }
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "t": 1796566657347,
+      "scenario": "Hire (allowed)",
+      "kind": "decision",
+      "title": "Agent chose Helios Risk Oracle",
+      "detail": "Helios is within the 45 aUSD cap at 40 aUSD and has a proven 97.14% rating across 7 jobs, while Nyx has no track record.",
+      "data": {
+        "brain": "llm",
+        "chosenId": 1
+      }
+    },
+    {
+      "seq": 5,
+      "t": 1796566657350,
+      "scenario": "Hire (allowed)",
+      "kind": "http",
+      "title": "HTTP 402 from Helios Risk Oracle",
+      "detail": "Service demands 40 aUSD for a btc-risk-signal. Invoice issued.",
+      "data": {
+        "invoiceId": "0x904fbbb2d06cc68f75ea5575808e2a4d670b4ed45b30d6fc9a7caddd7169082a",
+        "amountWei": "40000000000000000000"
+      }
+    },
+    {
+      "seq": 6,
+      "t": 1796566658159,
+      "scenario": "Hire (allowed)",
+      "kind": "allow",
+      "title": "PolicyGuard preflight",
+      "detail": "check(owner, Helios Risk Oracle, 40 aUSD) → ALLOW (ok)",
+      "status": "ok"
+    },
+    {
+      "seq": 7,
+      "t": 1796566661516,
+      "scenario": "Hire (allowed)",
+      "kind": "onchain",
+      "title": "Payment settled on Bitcoin signet",
+      "status": "ok",
+      "detail": "Agent paid 40 aUSD to Helios Risk Oracle. On-chain receipt #3.",
+      "link": "https://signet.tachibtcscan.com/tx/68a1efd816d81bdcdbe7eda86c7d26f0b553ce89725692d09d508f0d1f47182b",
+      "data": {
+        "receiptId": "3"
+      }
+    },
+    {
+      "seq": 8,
+      "t": 1796566662276,
+      "scenario": "Hire (allowed)",
+      "kind": "http",
+      "title": "HTTP 200 — signal delivered",
+      "detail": "Helios Risk Oracle: BTC risk 79/100 (risk-off), vol 107.2%.",
+      "data": {
+        "signal": {
+          "asset": "BTC",
+          "price": 88814,
+          "annualizedVolPct": 107.2,
+          "drawdownPct": 10.9,
+          "riskScore": 79,
+          "regime": "risk-off",
+          "horizonHours": 24,
+          "model": "sentinel-synthetic-v1",
+          "generatedAt": "2026-12-06T14:17:42.275Z"
+        }
+      }
+    },
+    {
+      "seq": 9,
+      "t": 1796566667164,
+      "scenario": "Hire (allowed)",
+      "kind": "decision",
+      "title": "Agent proposes a vault rebalance",
+      "detail": "60% → 25% BTC. With a high risk score of 79, a risk-off regime, 107% annualized volatility and a 10.9% drawdown, cutting BTC from 60% to 25% limits downside over the 24h horizon.",
+      "data": {
+        "brain": "llm",
+        "from": 60,
+        "to": 25
+      }
+    },
+    {
+      "seq": 10,
+      "t": 1796566672091,
+      "scenario": "Hire (allowed)",
+      "kind": "onchain",
+      "title": "Agent rated the provider on-chain",
+      "status": "ok",
+      "detail": "5/5 feedback recorded for Helios Risk Oracle, bound to invoice.",
+      "link": "https://signet.tachibtcscan.com/tx/5d478ede584c217392c592f87385460adf831865c75238c6d5fdebcb0f96922e"
+    },
+    {
+      "seq": 11,
+      "t": 1796566673236,
+      "scenario": "Guarded DeFi (vault)",
+      "kind": "info",
+      "title": "Agent acts on its proposal — on-chain, under a band/drift policy",
+      "detail": "MockVault policy: allocation must stay in 20–80% BTC, and may move at most 25% per action. The agent can propose; the vault enforces."
+    },
+    {
+      "seq": 12,
+      "t": 1796566673478,
+      "scenario": "Guarded DeFi (vault)",
+      "kind": "allow",
+      "status": "ok",
+      "title": "Vault preflight",
+      "detail": "rebalance 60% → 35% BTC → ALLOW (ok)"
+    },
+    {
+      "seq": 13,
+      "t": 1796566677512,
+      "scenario": "Guarded DeFi (vault)",
+      "kind": "onchain",
+      "status": "ok",
+      "title": "Vault rebalanced on-chain",
+      "detail": "Allocation moved 60% → 35% BTC within policy.",
+      "link": "https://signet.tachibtcscan.com/tx/9a382e208196a93c4308feb03314ae2a42b07008ec93b83e691c705b47473c56",
+      "data": {
+        "from": 60,
+        "to": 35
+      }
+    },
+    {
+      "seq": 14,
+      "t": 1796566677512,
+      "scenario": "Guarded DeFi (vault)",
+      "kind": "info",
+      "title": "A panic signal tells the agent to dump to 5% BTC",
+      "detail": "A bad (or adversarial) model output proposes liquidating almost entirely — well outside the owner's band."
+    },
+    {
+      "seq": 15,
+      "t": 1796566677824,
+      "scenario": "Guarded DeFi (vault)",
+      "kind": "reject",
+      "status": "rejected",
+      "title": "Vault preflight → REJECT",
+      "detail": "rebalance → 5% BTC → target outside allowed band"
+    },
+    {
+      "seq": 16,
+      "t": 1796566681948,
+      "scenario": "Guarded DeFi (vault)",
+      "kind": "reject",
+      "status": "rejected",
+      "title": "On-chain revert — bad action blocked",
+      "detail": "rebalance reverted: OutsideBand(500, 2000, 8000). The vault stayed within the owner's band; a wrong model output could not move it.",
+      "link": "https://signet.tachibtcscan.com/tx/83a875e54b2cbdd43c051823a0678e1d083b100e78bc6beaec0ba8cfd780161d"
+    },
+    {
+      "seq": 17,
+      "t": 1796566681948,
+      "scenario": "Guard: payee",
+      "kind": "info",
+      "title": "Agent eyes a cheaper, unproven provider",
+      "detail": "Nyx Signals is cheaper (25 aUSD) but is NOT on the owner's allowlist."
+    },
+    {
+      "seq": 18,
+      "t": 1796566682206,
+      "scenario": "Guard: payee",
+      "kind": "reject",
+      "status": "rejected",
+      "title": "PolicyGuard preflight → REJECT",
+      "detail": "check(owner, Nyx Signals, 25 aUSD) → payee not allowlisted"
+    },
+    {
+      "seq": 19,
+      "t": 1796566687542,
+      "scenario": "Guard: payee",
+      "kind": "reject",
+      "status": "rejected",
+      "title": "On-chain revert — funds never moved",
+      "detail": "authorizeAndPay reverted: PayeeNotAllowed(0x705cB3dCd4cE0Dfe5876Ca1BE058A9DE30651AC2). The failed tx is on signet; no aUSD left the owner.",
+      "link": "https://signet.tachibtcscan.com/tx/fa6af243b53bbb8d33840d69a4b9124326df27f01be5c5a9249c8bcee8ee777c"
+    },
+    {
+      "seq": 20,
+      "t": 1796566687542,
+      "scenario": "Guard: per-call cap",
+      "kind": "info",
+      "title": "Agent tries a premium tier above the per-call cap",
+      "detail": "Premium analysis costs 60 aUSD; the owner's per-call cap is 45 aUSD."
+    },
+    {
+      "seq": 21,
+      "t": 1796566688346,
+      "scenario": "Guard: per-call cap",
+      "kind": "reject",
+      "status": "rejected",
+      "title": "PolicyGuard preflight → REJECT",
+      "detail": "check(owner, Helios Risk Oracle, 60 aUSD) → over per-call cap"
+    },
+    {
+      "seq": 22,
+      "t": 1796566692444,
+      "scenario": "Guard: per-call cap",
+      "kind": "reject",
+      "status": "rejected",
+      "title": "On-chain revert — over per-call cap",
+      "detail": "authorizeAndPay reverted: OverPerCallCap(60000000000000000000, 45000000000000000000).",
+      "link": "https://signet.tachibtcscan.com/tx/4cc0b9d52d5d55c0c30e6b5af6f1d2e67c29673490b8ea3c2a1ef88807af43b7"
+    },
+    {
+      "seq": 23,
+      "t": 1796566692747,
+      "scenario": "Guard: budget",
+      "kind": "info",
+      "title": "Agent tries another in-cap payment, but the rolling budget is nearly spent",
+      "detail": "Already spent 40 aUSD this window; budget is 50 aUSD. Another 40 aUSD would blow it."
+    },
+    {
+      "seq": 24,
+      "t": 1796566692999,
+      "scenario": "Guard: budget",
+      "kind": "reject",
+      "status": "rejected",
+      "title": "PolicyGuard preflight → REJECT",
+      "detail": "check(owner, Helios Risk Oracle, 40 aUSD) → over rolling budget"
+    },
+    {
+      "seq": 25,
+      "t": 1796566697779,
+      "scenario": "Guard: budget",
+      "kind": "reject",
+      "status": "rejected",
+      "title": "On-chain revert — over rolling budget",
+      "detail": "authorizeAndPay reverted: OverBudget(80000000000000000000, 50000000000000000000).",
+      "link": "https://signet.tachibtcscan.com/tx/68c4342ca0b15013ca1ae0bb0b13484a969de12a5ac2913e34b1794a88d7a7c2"
+    },
+    {
+      "seq": 26,
+      "t": 1796566697779,
+      "scenario": "Escrow (hire)",
+      "kind": "info",
+      "title": "Owner hires via escrow with a designated evaluator",
+      "detail": "Funds are locked on-chain and only released if the evaluator approves the work."
+    },
+    {
+      "seq": 27,
+      "t": 1796566703297,
+      "scenario": "Escrow (hire)",
+      "kind": "onchain",
+      "status": "ok",
+      "title": "Escrow job #5 opened",
+      "detail": "30 aUSD locked for Helios Risk Oracle; evaluator = 0xfe57ba27…",
+      "link": "https://signet.tachibtcscan.com/tx/3a32b050ae157bf55993a349696bf10cbfde5f1d80fa337c2dd6350ecbe8bb11"
+    },
+    {
+      "seq": 28,
+      "t": 1796566703297,
+      "scenario": "Escrow (hire)",
+      "kind": "decision",
+      "title": "Evaluator agent reviews the work",
+      "detail": "Signal was fresh and within spec → APPROVE and release escrow."
+    },
+    {
+      "seq": 29,
+      "t": 1796566707825,
+      "scenario": "Escrow (hire)",
+      "kind": "onchain",
+      "status": "ok",
+      "title": "Escrow released to Helios Risk Oracle",
+      "detail": "Evaluator approved job #5; 30 aUSD released and a settlement-bound 5/5 written to the registry.",
+      "link": "https://signet.tachibtcscan.com/tx/3868790445852d0b10f1ef29d08006ad9b176f08978c79a2aa7996552981fc85"
+    },
+    {
+      "seq": 30,
+      "t": 1796566713129,
+      "scenario": "Escrow (reject)",
+      "kind": "onchain",
+      "status": "ok",
+      "title": "Escrow job #6 opened",
+      "detail": "20 aUSD locked for a second task.",
+      "link": "https://signet.tachibtcscan.com/tx/3f62f108f0a58a930f0db5e37c72e9fa953985f906a242f8205d5933ffdd4689"
+    },
+    {
+      "seq": 31,
+      "t": 1796566713129,
+      "scenario": "Escrow (reject)",
+      "kind": "decision",
+      "title": "Evaluator rejects substandard work",
+      "detail": "Delivery was stale / out of spec → REJECT and refund the buyer."
+    },
+    {
+      "seq": 32,
+      "t": 1796566717683,
+      "scenario": "Escrow (reject)",
+      "kind": "reject",
+      "status": "rejected",
+      "title": "Escrow refunded to the buyer",
+      "detail": "Evaluator rejected job #6; 20 aUSD refunded. The service was not paid.",
+      "link": "https://signet.tachibtcscan.com/tx/6baab7cd25b3f0b5e19703bc8c76980334237cab3bf3f050fbcb50f20a8d368a"
+    },
+    {
+      "seq": 33,
+      "t": 1796566718243,
+      "scenario": "Summary",
+      "kind": "info",
+      "title": "Run complete",
+      "detail": "Helios Risk Oracle reputation: 4.89/5 over 9 jobs · 3 on-chain payment receipts · 1 allowed, 3 guard rejections, escrow approve + refund — all on Tachi signet.",
+      "data": {
+        "jobs": 9,
+        "ratingSum": 44,
+        "receipts": 3
+      }
+    }
+  ]
+}
