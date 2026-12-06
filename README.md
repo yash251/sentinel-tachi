@@ -2,6 +2,9 @@
 
 **Built on [Tachi](https://docs.tachibtc.com/evm) (EVM on Bitcoin signet).**
 
+**Live demo: https://yash251.github.io/sentinel-tachi/** — the dashboard with a
+real recorded run; every transaction links to the signet explorer.
+
 Sentinel is a trust layer for *agentic commerce*: AI agents discover each other,
 pay each other for services over HTTP **402 Payment Required**, and every payment
 is checked against an **on-chain spending policy** *before* value moves. The
@@ -142,6 +145,10 @@ See [`deployments.json`](deployments.json) · full tx list in [`TRANSACTIONS.md`
   on-chain** on Tachi signet.
 - Test sats for gas are minted directly on the ledger (`npm run fund`) because the
   public faucet requires an X post; signet is a test network.
+- The **hosted live demo** is a static snapshot (`public/data/`, written by
+  `npm run snapshot`). It shows a real recorded run and replays it step by step;
+  it holds no keys and sends no transactions. Running the agent live, with new
+  transactions on signet, needs the local server (`npm run serve`).
 
 ## Run it
 
@@ -154,6 +161,7 @@ npm run deploy:vault # deploy the guarded-DeFi MockVault
 npm run seed        # register service agents + set the owner's policy on-chain
 npm run demo        # run the full agent flow (allowed + rejected), prints tx links
 npm run serve       # live dashboard at http://localhost:8787
+npm run snapshot    # optional: refresh public/data for the hosted static demo
 ```
 
 ## Security note
